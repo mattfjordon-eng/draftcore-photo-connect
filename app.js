@@ -1,0 +1,7 @@
+const job=document.querySelector('#job'),room=document.querySelector('#room'),saved=document.querySelector('#saved');
+try{const x=JSON.parse(localStorage.getItem('dc-job')||'{}');job.value=x.job||'';room.value=x.room||'';}catch(e){}
+document.querySelector('#save').onclick=()=>{try{localStorage.setItem('dc-job',JSON.stringify({job:job.value,room:room.value}));saved.textContent='Saved locally. Enter these details in the portal.';}catch(e){saved.textContent='Local storage unavailable.';}};
+document.querySelector('#clear').onclick=()=>{try{localStorage.removeItem('dc-job');}catch(e){}job.value='';room.value='';saved.textContent='Saved details cleared.';};
+const status=document.querySelector('#status');function connectivity(){status.textContent=navigator.onLine?'Online — open a portal to upload or view photos.':'Offline — launcher available if previously cached; photos require internet.';}window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);connectivity();
+let promptEvent;const install=document.querySelector('#install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;install.hidden=false;});install.onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;install.hidden=true;}};
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{status.textContent+=' Offline launcher unavailable.';});}
